@@ -1790,5 +1790,40 @@
     "authInvalid": "Credentials mismatch, please try again",
     "authSubmit": "Save and search",
     "authClear": "Clear saved info"
+  },
+  "orbit": {
+    "nav": {
+      "storeGroup": "Storefront",
+      "moreGroup": "Resources",
+      "cardRedeem": "Redeem",
+      "placeholderTag": "Soon",
+      "redeemComingSoon": "Card redemption page is coming soon",
+      "affiliateShort": "Affiliate",
+      "collapseSidebar": "Collapse sidebar",
+      "expandSidebar": "Expand sidebar"
+    },
+    "topbar": {
+      "balance": "Balance",
+      "contactSupport": "Support",
+      "onlineSupport": "Online",
+      "whatsappSub": "Instant support chat",
+      "supportUrlSub": "Live web support"
+    },
+    "mobile": {
+      "moreTitle": "More & Resources"
+    },
+    "home": {
+      "welcomeBack": "Welcome back, {name}"
+    },
+    "affiliate": {
+      "statusActive": "Status: Active",
+      "statusDisabled": "Status: Disabled",
+      "totalClicks": "Total Clicks",
+      "validOrders": "Valid Orders"
+    },
+    "personal": {
+      "overviewTab": "Overview",
+      "giftCardShort": "Gift Card"
+    }
   }
 }

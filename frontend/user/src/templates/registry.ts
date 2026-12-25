@@ -8,9 +8,9 @@ import { useAppStore } from '../stores/app'
  *   独立模板缺页时自动回退 classic，并通过各自 Layout/CSS 令牌统一整站视觉。
  */
 
-export type StorefrontTemplate = 'classic' | 'vault' | 'atelier'
+export type StorefrontTemplate = 'classic' | 'vault' | 'atelier' | 'orbit'
 
-export const STOREFRONT_TEMPLATES: StorefrontTemplate[] = ['classic', 'vault', 'atelier']
+export const STOREFRONT_TEMPLATES: StorefrontTemplate[] = ['classic', 'vault', 'atelier', 'orbit']
 export const DEFAULT_TEMPLATE: StorefrontTemplate = 'classic'
 
 const OVERRIDE_KEY = 'dj-storefront-template'
@@ -87,9 +87,10 @@ export const getActiveTemplate = (): StorefrontTemplate => {
     return rememberedTemplate ?? DEFAULT_TEMPLATE
 }
 
-// 各独立模板页面（按需动态加载）。key 形如 './vault/Home.vue'、'./atelier/Home.vue'
+// 各独立模板页面（按需动态加载）。key 形如 './vault/Home.vue'、'./atelier/Home.vue'、'./orbit/Home.vue'
 const vaultViews = import.meta.glob('./vault/**/*.vue')
 const atelierViews = import.meta.glob('./atelier/**/*.vue')
+const orbitViews = import.meta.glob('./orbit/**/*.vue')
 
 type ViewLoader = () => Promise<unknown>
 
@@ -105,6 +106,9 @@ export const templateView = (name: string, classicLoader: ViewLoader): ViewLoade
             if (loader) return loader()
         } else if (active === 'atelier') {
             const loader = atelierViews[`./atelier/${name}.vue`]
+            if (loader) return loader()
+        } else if (active === 'orbit') {
+            const loader = orbitViews[`./orbit/${name}.vue`]
             if (loader) return loader()
         }
         return classicLoader()

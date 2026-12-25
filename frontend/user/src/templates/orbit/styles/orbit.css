@@ -1,0 +1,458 @@
+/* =========================================================================
+   Dujiao-Next — orbit 模板设计令牌（Orbitcard 工作台极简黑绿 Bento 风格）
+   亮色：暖灰画布 #f3f4f0 · 纯白卡片 #ffffff · 曜石黑 #161816 · 活力绿 #34bf26 / 松绿 #117a37
+   暗色：深墨画布 #090a09 · 暗卡片 #111311 · 暗侧栏 #121412 · 活力绿 #32ba25 / #45d054
+   全部样式严格限定在 .orbit-scope / body.orbit-tokens 下，绝不污染 classic / vault / atelier。
+   ========================================================================= */
+
+.orbit-scope,
+body.orbit-tokens {
+  --oc-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", Inter, system-ui, "Segoe UI", Roboto, "Helvetica Neue", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --oc-font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Monaco, Consolas, "JetBrains Mono", monospace;
+
+  /* Surfaces & Rails (Light) */
+  --oc-canvas: #f3f4f0;
+  --oc-surface: #ffffff;
+  --oc-subtle: #f7f8f5;
+  --oc-muted-surface: #eceee9;
+  --oc-rail-bg: #ffffff;
+  --oc-topbar-bg: rgba(243, 244, 240, 0.86);
+  --oc-tabbar-bg: rgba(255, 255, 255, 0.9);
+  --oc-line: rgba(22, 24, 22, 0.08);
+  --oc-line-strong: rgba(22, 24, 22, 0.16);
+
+  /* Obsidian & Active States */
+  --oc-obsidian: #161816;
+  --oc-obsidian-hover: #2a2e29;
+  --oc-solid-bg: #161816;
+  --oc-solid-hover: #2a2e29;
+  --oc-solid-ink: #ffffff;
+  --oc-active-bg: #161816;
+  --oc-active-ink: #ffffff;
+  --oc-active-border: #161816;
+
+  /* Inks */
+  --oc-ink: #161816;
+  --oc-ink-2: #353b35;
+  --oc-muted: #5c645c;
+  --oc-subtle-ink: #7a827a;
+
+  /* Brand & Semantic */
+  --oc-volt: #34bf26;
+  --oc-volt-hover: #3fcf30;
+  --oc-volt-pressed: #29a61d;
+  --oc-volt-ink: #0b0e0b;
+  --oc-volt-soft: #e5f7e2;
+  --oc-pine: #117a37;
+  --oc-pine-deep: #0d5f2a;
+
+  --oc-amber: #b45309;
+  --oc-amber-soft: #fef3c7;
+  --oc-cobalt: #2563eb;
+  --oc-cobalt-soft: #eff6ff;
+  --oc-danger: #b83f38;
+  --oc-danger-soft: #fff0ee;
+
+  /* Orbital Vault Card */
+  --oc-vcard-bg: linear-gradient(160deg, #ffffff 0%, #f2f5ee 62%, #e6f2e2 100%);
+  --oc-vcard-border: rgba(22, 24, 22, 0.09);
+  --oc-vcard-ink: #161816;
+  --oc-vcard-muted: #556055;
+  --oc-vcard-glow: rgba(52, 191, 38, 0.11);
+  --oc-vcard-glass-bg: rgba(18, 22, 18, 0.06);
+  --oc-vcard-glass-border: rgba(18, 22, 18, 0.11);
+  --oc-vcard-shadow: 0 18px 34px -18px rgba(18, 25, 18, 0.2), 0 4px 10px -4px rgba(18, 25, 18, 0.08);
+
+  /* Radii & Shadows */
+  --oc-r-xs: 8px;
+  --oc-r-sm: 12px;
+  --oc-r-md: 16px;
+  --oc-r-lg: 20px;
+  --oc-r-xl: 24px;
+  --oc-r-pill: 999px;
+
+  --oc-shadow-card: 0 1px 2px rgba(18, 20, 18, 0.04), 0 12px 32px -14px rgba(18, 20, 18, 0.07);
+  --oc-shadow-float: 0 22px 54px -16px rgba(16, 18, 16, 0.24);
+  --oc-volt-shadow: 0 6px 14px -8px rgba(17, 122, 55, 0.34);
+
+  /* Map to global --ui-* tokens for shadcn-vue & shared fallback pages */
+  --ui-bg-page: var(--oc-canvas);
+  --ui-bg-elevated: var(--oc-surface);
+  --ui-bg-soft: var(--oc-subtle);
+  --ui-bg-muted: var(--oc-muted-surface);
+  --ui-bg-overlay: var(--oc-topbar-bg);
+  --ui-bg-overlay-strong: rgba(255, 255, 255, 0.96);
+
+  --ui-text-primary: var(--oc-ink);
+  --ui-text-secondary: var(--oc-ink-2);
+  --ui-text-muted: var(--oc-muted);
+  --ui-text-on-accent: var(--oc-solid-ink);
+
+  --ui-border: var(--oc-line);
+  --ui-border-strong: var(--oc-line-strong);
+
+  --ui-accent: var(--oc-solid-bg);
+  --ui-accent-hover: var(--oc-solid-hover);
+  --ui-accent-soft: var(--oc-volt-soft);
+  --ui-accent-warm: var(--oc-amber);
+  --ui-accent-warm-hover: #92400e;
+  --ui-accent-warm-soft: var(--oc-amber-soft);
+
+  --ui-success: var(--oc-pine);
+  --ui-success-soft: var(--oc-volt-soft);
+  --ui-warning: var(--oc-amber);
+  --ui-warning-soft: var(--oc-amber-soft);
+  --ui-danger: var(--oc-danger);
+  --ui-danger-soft: var(--oc-danger-soft);
+  --ui-info: var(--oc-cobalt);
+  --ui-info-soft: var(--oc-cobalt-soft);
+  --ui-focus-ring: rgba(17, 122, 55, 0.24);
+
+  --ui-price-primary: var(--oc-ink);
+  --ui-price-promotion: var(--oc-pine);
+  --ui-price-original: var(--oc-subtle-ink);
+
+  --ui-radius-sm: 10px;
+  --ui-radius-md: 12px;
+  --ui-radius-lg: 20px;
+  --ui-radius-xl: 24px;
+
+  --ui-shadow-1: var(--oc-shadow-card);
+  --ui-shadow-2: var(--oc-shadow-card);
+  --ui-shadow-3: var(--oc-shadow-float);
+  --ui-shadow-soft: var(--oc-shadow-card);
+  --ui-shadow-card: var(--oc-shadow-card);
+}
+
+/* ---------- Dark Mode Tokens ---------- */
+.dark .orbit-scope,
+.dark body.orbit-tokens {
+  --oc-canvas: #090a09;
+  --oc-surface: #111311;
+  --oc-subtle: #181b18;
+  --oc-muted-surface: #202420;
+  --oc-rail-bg: #121412;
+  --oc-topbar-bg: rgba(9, 10, 9, 0.86);
+  --oc-tabbar-bg: rgba(17, 20, 17, 0.9);
+  --oc-line: rgba(255, 255, 255, 0.08);
+  --oc-line-strong: rgba(255, 255, 255, 0.16);
+
+  --oc-solid-bg: #32ba25;
+  --oc-solid-hover: #3dc930;
+  --oc-solid-ink: #0b0e0b;
+  --oc-active-bg: #232823;
+  --oc-active-ink: #dce1db;
+  --oc-active-border: rgba(69, 208, 84, 0.42);
+
+  --oc-ink: #dce1db;
+  --oc-ink-2: #b6bdb4;
+  --oc-muted: #889186;
+  --oc-subtle-ink: #646d62;
+
+  --oc-volt: #32ba25;
+  --oc-volt-hover: #3dc930;
+  --oc-volt-pressed: #279e1c;
+  --oc-volt-soft: rgba(50, 186, 37, 0.15);
+  --oc-pine: #45d054;
+  --oc-pine-deep: #62de70;
+
+  --oc-amber: #fbbf24;
+  --oc-amber-soft: rgba(245, 158, 11, 0.15);
+  --oc-cobalt: #60a5fa;
+  --oc-cobalt-soft: rgba(59, 130, 246, 0.15);
+  --oc-danger: #fca5a5;
+  --oc-danger-soft: rgba(239, 68, 68, 0.15);
+
+  --oc-vcard-bg: linear-gradient(160deg, #1b221b 0%, #121612 60%, #152517 100%);
+  --oc-vcard-border: rgba(255, 255, 255, 0.09);
+  --oc-vcard-ink: #dce1db;
+  --oc-vcard-muted: #98a397;
+  --oc-vcard-glow: rgba(50, 186, 37, 0.15);
+  --oc-vcard-glass-bg: rgba(255, 255, 255, 0.08);
+  --oc-vcard-glass-border: rgba(255, 255, 255, 0.12);
+  --oc-vcard-shadow: 0 18px 38px -18px rgba(0, 0, 0, 0.65), 0 2px 6px -2px rgba(0, 0, 0, 0.2);
+
+  --oc-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 14px 36px -18px rgba(0, 0, 0, 0.72);
+  --oc-shadow-float: 0 24px 60px -14px rgba(0, 0, 0, 0.78);
+
+  --ui-bg-overlay-strong: rgba(17, 19, 17, 0.96);
+  --ui-focus-ring: rgba(69, 208, 84, 0.28);
+}
+
+/* ---------- Root Scope ---------- */
+.orbit-scope {
+  font-family: var(--oc-font-sans);
+  background-color: var(--oc-canvas);
+  color: var(--oc-ink);
+  min-height: 100dvh;
+}
+
+/* ---------- Core Orbit Primitives ---------- */
+.oc-bento {
+  background: var(--oc-surface);
+  border: 1px solid var(--oc-line);
+  border-radius: var(--oc-r-lg);
+  box-shadow: var(--oc-shadow-card);
+}
+
+.oc-vault {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--oc-r-xl);
+  border: 1px solid var(--oc-vcard-border);
+  background: var(--oc-vcard-bg);
+  color: var(--oc-vcard-ink);
+  box-shadow: var(--oc-vcard-shadow);
+}
+.oc-vault::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 86% 18%, var(--oc-vcard-glow), transparent 55%);
+  pointer-events: none;
+}
+
+.oc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--oc-r-pill);
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.oc-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.oc-btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+.oc-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.oc-btn-sm {
+  height: 32px;
+  padding: 0 13px;
+  font-size: 12.5px;
+}
+.oc-btn-obsidian {
+  background: var(--oc-solid-bg);
+  color: var(--oc-solid-ink);
+}
+.oc-btn-obsidian:hover:not(:disabled) {
+  background: var(--oc-solid-hover);
+}
+.oc-btn-volt {
+  background: var(--oc-volt);
+  color: var(--oc-volt-ink);
+  box-shadow: var(--oc-volt-shadow);
+}
+.oc-btn-volt:hover:not(:disabled) {
+  background: var(--oc-volt-hover);
+}
+.oc-btn-glass {
+  background: var(--oc-vcard-glass-bg);
+  border-color: var(--oc-vcard-glass-border);
+  color: var(--oc-vcard-ink);
+}
+.oc-btn-glass:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--oc-volt-soft) 50%, var(--oc-vcard-glass-bg));
+}
+
+.oc-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--oc-r-pill);
+  border: 1px solid var(--oc-line);
+  background: var(--oc-surface);
+  color: var(--oc-ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+.oc-pill-btn:hover {
+  border-color: color-mix(in srgb, var(--oc-pine) 35%, var(--oc-line));
+  background: color-mix(in srgb, var(--oc-volt-soft) 45%, var(--oc-surface));
+  color: var(--oc-ink);
+}
+.oc-pill-btn.is-icon {
+  width: 34px;
+  padding: 0;
+}
+
+.oc-volt-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--oc-volt);
+  box-shadow: 0 0 0 3px var(--oc-volt-soft);
+  flex-shrink: 0;
+}
+
+.oc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: var(--oc-r-pill);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.oc-badge-pine {
+  background: var(--oc-volt-soft);
+  color: var(--oc-pine);
+}
+.oc-badge-amber {
+  background: var(--oc-amber-soft);
+  color: var(--oc-amber);
+}
+.oc-badge-cobalt {
+  background: var(--oc-cobalt-soft);
+  color: var(--oc-cobalt);
+}
+.oc-badge-muted {
+  background: var(--oc-muted-surface);
+  color: var(--oc-muted);
+}
+
+/* ---------- Sidebar Active Item & Dot ---------- */
+.orbit-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 11px;
+  color: var(--oc-muted);
+  font-size: 13px;
+  font-weight: 500;
+  width: 100%;
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.orbit-nav-item:hover {
+  background: var(--oc-canvas);
+  color: var(--oc-ink);
+}
+.orbit-nav-item.is-active {
+  background: var(--oc-active-bg);
+  color: var(--oc-active-ink);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--oc-active-border);
+}
+.orbit-nav-item.is-active::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--oc-volt);
+  margin-left: auto;
+  flex: 0 0 6px;
+}
+
+/* ---------- Seamless Harmonization for Classic Fallback Pages & Shared Components ---------- */
+/* Classic pages assume a fixed top navbar (`pt-24`); Orbit uses a sticky topbar inside the content flow */
+.orbit-main-slot > div.min-h-screen {
+  min-height: auto;
+}
+.orbit-main-slot > div > .pt-24,
+.orbit-main-slot > .pt-24 {
+  padding-top: 0 !important;
+}
+.orbit-main-slot .container {
+  max-width: 100%;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Harmonize shared ProductCatalog / ProductCard / classic cards into Orbit Bento look */
+.orbit-scope .theme-float {
+  background-color: var(--oc-surface);
+  border: 1px solid var(--oc-line);
+  box-shadow: var(--oc-shadow-card);
+  transition: transform 0.18s cubic-bezier(0.32, 0.72, 0, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.orbit-scope .pcard.theme-float:hover {
+  transform: translateY(-2px);
+  border-color: var(--oc-line-strong);
+}
+.orbit-scope .catalog-aside {
+  border: 1px solid var(--oc-line);
+  box-shadow: var(--oc-shadow-card);
+}
+@media (min-width: 1024px) {
+  .orbit-scope .catalog-aside {
+    top: 76px;
+  }
+}
+
+/* Harmonize shared Personal Center sub-panels (.pc-panels) */
+.orbit-scope .pc-panels {
+  --ui-accent: var(--oc-solid-bg);
+  --ui-accent-hover: var(--oc-solid-hover);
+  --ui-text-on-accent: var(--oc-solid-ink);
+  --ui-info: var(--oc-pine);
+  --ui-info-soft: var(--oc-volt-soft);
+}
+.orbit-scope .pc-panels > div,
+.orbit-scope .pc-panels .rounded-2xl.border.bg-card {
+  border-radius: var(--oc-r-lg);
+  border-color: var(--oc-line);
+  box-shadow: var(--oc-shadow-card);
+}
+
+/* Orbit Dialogs, Popovers & Toasts mounted on body.orbit-tokens */
+body.orbit-tokens :is([role="dialog"], [role="alertdialog"]) {
+  border: 1px solid var(--oc-line-strong);
+  box-shadow: var(--oc-shadow-float);
+}
+body.orbit-tokens [data-slot="button"].bg-primary {
+  background-color: var(--oc-solid-bg);
+  color: var(--oc-solid-ink);
+  border-radius: 9999px;
+}
+body.orbit-tokens [data-slot="button"].bg-primary:hover:not(:disabled) {
+  background-color: var(--oc-solid-hover);
+}
+body.orbit-tokens .toast-item {
+  border: 1px solid var(--oc-line-strong);
+  border-radius: 9999px;
+  padding-inline: 1.125rem;
+  box-shadow: var(--oc-shadow-float);
+}
+body.orbit-tokens .toast-item.bg-card {
+  background-color: var(--oc-obsidian);
+  color: #ffffff;
+}
+.dark body.orbit-tokens .toast-item.bg-card {
+  background-color: #1f241f;
+  color: var(--oc-ink);
+}
+
+/* Standalone Auth Stage */
+.orbit-auth-stage {
+  min-height: 100dvh;
+  background: radial-gradient(circle at 50% 0%, var(--oc-vcard-glow), transparent 48%), var(--oc-canvas);
+}
+
+/* Mobile Floating Glass Pill Tabbar */
+.orbit-mobile-tabbar {
+  background: var(--oc-tabbar-bg);
+  border: 1px solid var(--oc-line);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: var(--oc-shadow-float);
+}

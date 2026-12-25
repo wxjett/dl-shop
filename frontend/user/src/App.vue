@@ -24,6 +24,17 @@
         </ErrorBoundary>
       </AtelierLayout>
 
+      <!-- orbit 模板：Orbit 工作台外壳（常驻左侧栏 + 毛玻璃顶栏 + 曜石绿 Bento 色板） -->
+      <OrbitLayout v-else-if="activeTemplate === 'orbit' && !isResellerConsole">
+        <ErrorBoundary>
+          <RouterView v-slot="{ Component }">
+            <Transition name="page-fade" mode="out-in">
+              <component :is="Component" />
+            </Transition>
+          </RouterView>
+        </ErrorBoundary>
+      </OrbitLayout>
+
       <!-- classic 模板 / 分销控制台（保持原有结构不变） -->
       <template v-else>
         <Navbar v-if="!isResellerConsole" />
@@ -65,6 +76,7 @@ import MobileBottomNav from './components/MobileBottomNav.vue'
 // 独立模板外壳按需加载，classic 用户不会拉取其 chunk/样式
 const VaultLayout = defineAsyncComponent(() => import('./templates/vault/layout/VaultLayout.vue'))
 const AtelierLayout = defineAsyncComponent(() => import('./templates/atelier/layout/AtelierLayout.vue'))
+const OrbitLayout = defineAsyncComponent(() => import('./templates/orbit/layout/OrbitLayout.vue'))
 
 // config 由 router.beforeEach 统一加载，无需在此重复调用
 const appStore = useAppStore()

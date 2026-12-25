@@ -1790,5 +1790,40 @@
     "label": "购买身份",
     "member": "会员购买",
     "guest": "游客可购"
+  },
+  "orbit": {
+    "nav": {
+      "storeGroup": "商店导航",
+      "moreGroup": "资讯与链接",
+      "cardRedeem": "卡密兑换",
+      "placeholderTag": "占位",
+      "redeemComingSoon": "卡密兑换页面暂未开放，敬请期待",
+      "affiliateShort": "返利",
+      "collapseSidebar": "收起侧边栏",
+      "expandSidebar": "展开侧边栏"
+    },
+    "topbar": {
+      "balance": "余额",
+      "contactSupport": "联系客服",
+      "onlineSupport": "在线支持",
+      "whatsappSub": "售后即时沟通",
+      "supportUrlSub": "网页人工客服支持"
+    },
+    "mobile": {
+      "moreTitle": "更多功能与资讯"
+    },
+    "home": {
+      "welcomeBack": "欢迎回来，{name}"
+    },
+    "affiliate": {
+      "statusActive": "推广状态：已开通",
+      "statusDisabled": "推广状态：已禁用",
+      "totalClicks": "累计点击",
+      "validOrders": "有效订单"
+    },
+    "personal": {
+      "overviewTab": "账户概览",
+      "giftCardShort": "礼品卡"
+    }
   }
 }

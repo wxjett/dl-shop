@@ -1790,5 +1790,40 @@
     "authInvalid": "資訊不匹配，請重新輸入",
     "authSubmit": "保存並查詢",
     "authClear": "清除已保存資訊"
+  },
+  "orbit": {
+    "nav": {
+      "storeGroup": "商店導覽",
+      "moreGroup": "資訊與連結",
+      "cardRedeem": "卡密兌換",
+      "placeholderTag": "佔位",
+      "redeemComingSoon": "卡密兌換頁面暫未開放，敬請期待",
+      "affiliateShort": "返利",
+      "collapseSidebar": "收起側邊欄",
+      "expandSidebar": "展開側邊欄"
+    },
+    "topbar": {
+      "balance": "餘額",
+      "contactSupport": "聯繫客服",
+      "onlineSupport": "線上支援",
+      "whatsappSub": "售後即時溝通",
+      "supportUrlSub": "網頁人工客服支援"
+    },
+    "mobile": {
+      "moreTitle": "更多功能與資訊"
+    },
+    "home": {
+      "welcomeBack": "歡迎回來，{name}"
+    },
+    "affiliate": {
+      "statusActive": "推廣狀態：已開通",
+      "statusDisabled": "推廣狀態：已停用",
+      "totalClicks": "累計點擊",
+      "validOrders": "有效訂單"
+    },
+    "personal": {
+      "overviewTab": "帳戶概覽",
+      "giftCardShort": "禮品卡"
+    }
   }
 }

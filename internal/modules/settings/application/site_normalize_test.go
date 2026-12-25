@@ -95,6 +95,33 @@ func TestSiteDefaultThemeNormalized(t *testing.T) {
 	}
 }
 
+func TestSiteStorefrontTemplateNormalized(t *testing.T) {
+	cases := []struct {
+		name  string
+		input interface{}
+		want  string
+	}{
+		{"missing", nil, constants.StorefrontTemplateClassic},
+		{"invalid", "unknown", constants.StorefrontTemplateClassic},
+		{"classic", "classic", constants.StorefrontTemplateClassic},
+		{"vault", "vault", constants.StorefrontTemplateVault},
+		{"atelier", "atelier", constants.StorefrontTemplateAtelier},
+		{"orbit", "orbit", constants.StorefrontTemplateOrbit},
+		{"padded-orbit", "  orbit  ", constants.StorefrontTemplateOrbit},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			result := normalizeSiteSetting(map[string]interface{}{
+				constants.SettingFieldStorefrontTemplate: tc.input,
+			})
+			if got := result[constants.SettingFieldStorefrontTemplate]; got != tc.want {
+				t.Fatalf("storefront_template = %v, want %s", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestGetSiteBrand(t *testing.T) {
 	repo := newMockSettingRepo()
 	svc := NewService(repo)
