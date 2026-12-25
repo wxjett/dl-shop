@@ -79,8 +79,9 @@
               <span v-if="!sidebarCollapsed" class="truncate">{{ t('nav.home') }}</span>
             </RouterLink>
 
-            <!-- 2. 商品中心 -->
+            <!-- 2. 商品中心（列表模式下首页即商品列表，与原版 useNavConfig 一致自动隐藏） -->
             <RouterLink
+              v-if="!isListMode"
               to="/products"
               class="orbit-nav-item"
               :class="[
@@ -198,23 +199,8 @@
             </strong>
           </div>
 
-          <!-- Right Pills (No search pill; User dropdown with Personal Center / Orders / Profile / Logout) -->
+          <!-- Right Pills (No search pill, no topbar balance pill; User dropdown with Personal Center / Orders / Profile / Logout) -->
           <div class="flex shrink-0 items-center gap-2">
-            <!-- Wallet Balance Pill (Logged-in) -->
-            <RouterLink
-              v-if="userAuthStore.isAuthenticated"
-              to="/me/wallet"
-              class="oc-pill-btn pl-1.5 pr-3"
-              :title="t('personalCenter.tabs.wallet')"
-            >
-              <span class="grid h-[22px] w-[22px] place-items-center rounded-full bg-[var(--oc-volt-soft)] text-[var(--oc-pine)]">
-                <Wallet class="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
-              <span class="hidden text-[12px] font-medium text-[var(--oc-muted)] xl:inline">{{ t('orbit.topbar.balance') }}</span>
-              <span class="font-bold tabular-nums text-[var(--oc-ink)]">{{ walletBalanceDisplay }}</span>
-              <span class="text-[10.5px] font-bold text-[var(--oc-pine)]">{{ siteCurrency }}</span>
-            </RouterLink>
-
             <!-- Multi-channel Contact Pill -->
             <template v-if="singleContactChannel">
               <a
@@ -413,12 +399,12 @@
         <header
           class="sticky top-0 z-20 flex h-[54px] items-center justify-between gap-2 border-b border-[var(--oc-line)] bg-[var(--oc-topbar-bg)] px-3.5 backdrop-blur-md lg:hidden"
         >
-          <RouterLink to="/" class="inline-flex min-w-0 items-center gap-2">
+          <RouterLink to="/" class="inline-flex min-w-0 flex-1 items-center gap-2 pr-1">
             <img
               v-if="brandLogo"
               :src="brandLogo"
               :alt="brandSiteName"
-              class="h-7 max-w-[110px] shrink-0 object-contain"
+              class="h-7 max-w-[100px] shrink-0 object-contain"
             />
             <span
               v-else
@@ -426,7 +412,7 @@
             >
               {{ brandInitial }}
             </span>
-            <strong class="truncate text-[14.5px] font-bold tracking-[-0.02em] text-[var(--oc-ink)]">
+            <strong class="min-w-0 truncate text-[14.5px] font-bold tracking-[-0.02em] text-[var(--oc-ink)]">
               {{ mobileHeaderTitle }}
             </strong>
           </RouterLink>
@@ -564,11 +550,15 @@
 
       <button
         type="button"
-        class="flex h-[46px] flex-col items-center justify-center gap-0.5 rounded-[20px] text-[10.5px] font-semibold text-[var(--oc-muted)] transition-colors"
+        class="relative flex h-[46px] flex-col items-center justify-center gap-0.5 rounded-[20px] text-[10.5px] font-semibold text-[var(--oc-muted)] opacity-75 transition-colors"
+        :title="t('orbit.nav.redeemComingSoon')"
         @click="onRedeemPlaceholderClick"
       >
         <CreditCard class="h-[17px] w-[17px]" aria-hidden="true" />
         <span>{{ t('orbit.nav.cardRedeem') }}</span>
+        <span class="absolute right-1.5 top-1 rounded-full bg-[var(--oc-muted-surface)] px-1 text-[8px] leading-[12px] font-bold text-[var(--oc-muted)]">
+          {{ t('orbit.nav.placeholderTag') }}
+        </span>
       </button>
 
       <RouterLink
@@ -667,6 +657,7 @@
                   </div>
                   <div class="grid grid-cols-2 gap-2">
                     <RouterLink
+                      v-if="!isListMode"
                       to="/products"
                       class="flex items-center gap-2 rounded-[13px] border border-[var(--oc-line)] bg-[var(--oc-subtle)] px-3 py-2.5 text-[13px] font-semibold"
                       @click="mobileSheet = null"
@@ -785,12 +776,10 @@ import {
   ShoppingCart,
   Sun,
   User,
-  Wallet,
   X,
 } from 'lucide-vue-next'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import BackToTop from '../../../components/BackToTop.vue'
-import { walletAPI } from '../../../api'
 import { useAppStore } from '../../../stores/app'
 import { useCartStore } from '../../../stores/cart'
 import { useUserAuthStore } from '../../../stores/userAuth'
@@ -809,7 +798,7 @@ const cartStore = useCartStore()
 const userAuthStore = useUserAuthStore()
 const userProfileStore = useUserProfileStore()
 const { theme, toggleTheme } = useTheme()
-const { secondaryNavItems } = useNavConfig()
+const { isListMode, secondaryNavItems } = useNavConfig()
 const {
   currentYear,
   brandSiteName,
@@ -825,7 +814,6 @@ const contactPopoverOpen = ref(false)
 const langPopoverOpen = ref(false)
 const userMenuOpen = ref(false)
 const mobileSheet = ref<'contact' | 'more' | null>(null)
-const walletBalance = ref<string | null>(null)
 
 const AUTH_ROUTE_NAMES = new Set([
   'user-login',
@@ -853,12 +841,6 @@ const isPathActive = (path: string) => {
 }
 
 const cartCount = computed(() => cartStore.totalItems)
-const siteCurrency = computed(() => String(appStore.config?.currency || 'CNY'))
-
-const walletBalanceDisplay = computed(() => {
-  if (walletBalance.value !== null) return walletBalance.value
-  return '0.00'
-})
 
 const userDisplayName = computed(() => {
   const name = userProfileStore.profile?.nickname || userAuthStore.user?.nickname || userProfileStore.profile?.email || userAuthStore.user?.email || ''
@@ -993,36 +975,14 @@ const onRedeemPlaceholderClick = () => {
 const handleLogout = () => {
   userMenuOpen.value = false
   mobileSheet.value = null
-  walletBalance.value = null
   userAuthStore.logout()
-}
-
-const loadWalletBalance = async () => {
-  if (!userAuthStore.isAuthenticated) {
-    walletBalance.value = null
-    return
-  }
-  try {
-    const res = await walletAPI.account()
-    const raw = res.data?.data?.balance
-    if (raw !== undefined && raw !== null) {
-      walletBalance.value = String(raw)
-    }
-  } catch {
-    /* keep fallback display silently */
-  }
 }
 
 watch(
   () => userAuthStore.isAuthenticated,
   (authed) => {
-    if (authed) {
-      void loadWalletBalance()
-      if (!userProfileStore.profile) {
-        void userProfileStore.loadProfile()
-      }
-    } else {
-      walletBalance.value = null
+    if (authed && !userProfileStore.profile) {
+      void userProfileStore.loadProfile()
     }
   },
   { immediate: true },
@@ -1040,7 +1000,13 @@ watch(
 onMounted(() => {
   document.body.classList.add('orbit-tokens')
   try {
-    sidebarCollapsed.value = localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1'
+    const saved = localStorage.getItem(SIDEBAR_STORAGE_KEY)
+    if (saved === '1' || saved === '0') {
+      sidebarCollapsed.value = saved === '1'
+    } else if (window.innerWidth >= 1024 && window.innerWidth < 1280) {
+      // 小屏桌面（1024–1279px）未手动设置时默认收起左栏，为商品区释放更多宽度
+      sidebarCollapsed.value = true
+    }
   } catch {
     /* ignore */
   }

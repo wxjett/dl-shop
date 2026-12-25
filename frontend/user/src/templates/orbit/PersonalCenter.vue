@@ -218,26 +218,25 @@
             </div>
           </div>
 
-          <!-- Exclusive Product Prices (Preserved from classic when user has custom pricing) -->
+          <!-- Exclusive Product Prices (1:1 parity with classic: total, hint, unavailable state, showAll) -->
           <div v-if="exclusivePriceItems.length > 0" class="oc-bento p-5 md:p-6">
-            <div class="mb-3 flex items-center justify-between gap-2">
+            <div class="mb-1 flex flex-wrap items-center gap-2">
               <h2 class="text-[15.5px] font-bold text-[var(--oc-ink)]">
                 {{ t('personalCenter.exclusivePrice.title') }}
               </h2>
-              <button
-                v-if="hasMoreExclusivePrices"
-                type="button"
-                class="text-xs font-semibold text-[var(--oc-pine)] hover:underline"
-                @click="toggleExclusivePrices"
-              >
-                {{ exclusivePriceExpanded ? t('personalCenter.exclusivePrice.collapse') : t('personalCenter.exclusivePrice.expand', { count: exclusivePriceItems.length }) }}
-              </button>
+              <span v-if="hasMoreExclusivePrices" class="oc-badge oc-badge-muted">
+                {{ t('personalCenter.exclusivePrice.total', { n: exclusivePriceItems.length }) }}
+              </span>
             </div>
+            <p class="mb-3.5 text-xs text-[var(--oc-muted)]">
+              {{ t('personalCenter.exclusivePrice.hint') }}
+            </p>
             <div class="flex flex-col gap-2">
               <div
                 v-for="row in visibleExclusivePriceItems"
                 :key="row.key"
-                class="flex items-center justify-between gap-3 rounded-xl border border-[var(--oc-line)] bg-[var(--oc-subtle)] px-3.5 py-2.5"
+                class="flex flex-col gap-2 rounded-xl border border-[var(--oc-line)] bg-[var(--oc-subtle)] px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+                :class="row.unavailable && 'opacity-75'"
               >
                 <div class="min-w-0">
                   <RouterLink
@@ -250,10 +249,33 @@
                   <span v-else class="block truncate text-sm font-semibold text-[var(--oc-muted)]">
                     {{ row.title }}
                   </span>
-                  <small v-if="row.skuText" class="text-xs text-[var(--oc-muted)]">{{ row.skuText }}</small>
+                  <div v-if="row.skuText" class="mt-0.5 truncate text-xs text-[var(--oc-muted)]">
+                    {{ row.skuText }}
+                  </div>
+                  <div v-if="row.unavailable" class="mt-1">
+                    <span class="oc-badge oc-badge-amber">
+                      {{ t('personalCenter.exclusivePrice.unavailable') }}
+                    </span>
+                  </div>
                 </div>
-                <span class="shrink-0 font-bold tabular-nums text-[var(--oc-pine)]">{{ row.priceText }}</span>
+                <span
+                  class="shrink-0 font-bold tabular-nums"
+                  :class="row.unavailable ? 'text-[var(--oc-muted)] line-through' : 'text-[var(--oc-pine)]'"
+                >
+                  {{ row.priceText }}
+                </span>
               </div>
+            </div>
+            <div v-if="hasMoreExclusivePrices" class="mt-3 text-center">
+              <button
+                type="button"
+                class="oc-pill-btn h-8 text-xs"
+                @click="toggleExclusivePrices"
+              >
+                {{ exclusivePriceExpanded
+                  ? t('personalCenter.exclusivePrice.collapse')
+                  : t('personalCenter.exclusivePrice.showAll', { n: exclusivePriceItems.length }) }}
+              </button>
             </div>
           </div>
         </template>

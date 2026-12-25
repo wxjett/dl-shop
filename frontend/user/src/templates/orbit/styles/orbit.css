@@ -389,6 +389,60 @@ body.orbit-tokens {
   transform: translateY(-2px);
   border-color: var(--oc-line-strong);
 }
+
+/* Container-aware product grid: prevent price + CNY from overlapping cart button on 1024px / 320px */
+.orbit-scope .flex-1:has(> section > .grid > .pcard),
+.orbit-scope .flex-1:has(> .grid > .pcard) {
+  container-type: inline-size;
+  container-name: orbit-catalog;
+}
+.orbit-scope .pcard {
+  container-type: inline-size;
+  container-name: orbit-pcard;
+  overflow: hidden;
+}
+.orbit-scope .pcard > div:last-child > div:last-child {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+@container orbit-catalog (max-width: 329px) {
+  .orbit-scope .grid:has(> .pcard) {
+    grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+  }
+  .orbit-scope .pcard.col-span-2 {
+    grid-column: span 1 / span 1 !important;
+  }
+}
+@container orbit-catalog (min-width: 330px) and (max-width: 619px) {
+  .orbit-scope .grid:has(> .pcard) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@container orbit-catalog (min-width: 620px) and (max-width: 879px) {
+  .orbit-scope .grid:has(> .pcard) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+@container orbit-catalog (min-width: 880px) and (max-width: 1139px) {
+  .orbit-scope .grid:has(> .pcard) {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+@container orbit-catalog (min-width: 1140px) {
+  .orbit-scope .grid:has(> .pcard) {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+}
+@container orbit-pcard (max-width: 195px) {
+  .orbit-scope .pcard b {
+    font-size: 16px !important;
+  }
+  .orbit-scope .pcard .pcard-cart {
+    width: 30px;
+    height: 30px;
+  }
+}
+
 .orbit-scope .catalog-aside {
   border: 1px solid var(--oc-line);
   box-shadow: var(--oc-shadow-card);
@@ -396,6 +450,13 @@ body.orbit-tokens {
 @media (min-width: 1024px) {
   .orbit-scope .catalog-aside {
     top: 76px;
+  }
+}
+
+/* Mobile Toast: lift above the floating pill tabbar + safe area */
+@media (max-width: 767.98px) {
+  body.orbit-tokens > div:has(.toast-item) {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
 

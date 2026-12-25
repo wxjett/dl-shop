@@ -117,8 +117,8 @@
           <div class="flex flex-col gap-0.5 px-3.5 py-2.5">
             <span class="text-[11px] text-[var(--oc-vcard-muted)]">{{ t('personalCenter.tabs.wallet') }}</span>
             <strong class="text-[15.5px] font-bold">
-              {{ homeBalance }}
-              <em class="ml-0.5 text-[10.5px] not-italic text-[var(--oc-pine)]">{{ siteCurrency }}</em>
+              {{ homeBalance ?? '—' }}
+              <em v-if="homeBalance !== null" class="ml-0.5 text-[10.5px] not-italic text-[var(--oc-pine)]">{{ siteCurrency }}</em>
             </strong>
           </div>
           <div class="flex flex-col gap-0.5 border-l border-[color-mix(in_srgb,var(--oc-vcard-ink)_8%,transparent)] px-3.5 py-2.5">
@@ -257,7 +257,7 @@ const { isListMode, blogEnabled, noticeEnabled } = useNavConfig()
 const catalogMountRef = ref<HTMLElement | null>(null)
 const seoCategoryName = ref('')
 const posts = ref<any[]>([])
-const homeBalance = ref('0.00')
+const homeBalance = ref<string | null>(null)
 
 const { shouldShow } = useAnnouncement()
 const activeAnnouncement = ref<HomeAnnouncement | null>(null)
