@@ -143,32 +143,6 @@
               </RouterLink>
             </div>
           </div>
-
-          <!-- Logged-in compact desktop asset bar -->
-          <div
-            v-if="userAuthStore.isAuthenticated"
-            class="relative z-10 grid grid-cols-4 overflow-hidden rounded-[12px] border border-[color-mix(in_srgb,var(--oc-vcard-ink)_8%,transparent)] bg-[color-mix(in_srgb,var(--oc-vcard-ink)_4%,transparent)] tabular-nums"
-          >
-            <div class="flex flex-col gap-0.5 px-3 py-2">
-              <span class="text-[11px] text-[var(--oc-vcard-muted)]">{{ t('personalCenter.tabs.wallet') }}</span>
-              <strong class="text-[15px] font-bold">
-                {{ homeBalance ?? '—' }}
-                <em v-if="homeBalance !== null" class="ml-0.5 text-[10.5px] not-italic text-[var(--oc-pine)]">{{ siteCurrency }}</em>
-              </strong>
-            </div>
-            <div class="flex flex-col gap-0.5 border-l border-[color-mix(in_srgb,var(--oc-vcard-ink)_8%,transparent)] px-3 py-2">
-              <span class="text-[11px] text-[var(--oc-vcard-muted)]">{{ t('personalCenter.tabs.orders') }}</span>
-              <strong class="text-[15px] font-bold">{{ userProfileStore.ordersTotal }}</strong>
-            </div>
-            <div class="flex flex-col gap-0.5 border-l border-[color-mix(in_srgb,var(--oc-vcard-ink)_8%,transparent)] px-3 py-2">
-              <span class="text-[11px] text-[var(--oc-vcard-muted)]">{{ t('personalCenter.memberLevel.currentLevel') }}</span>
-              <strong class="truncate text-[14px] font-bold">{{ currentLevelLabel }}</strong>
-            </div>
-            <div class="flex flex-col gap-0.5 border-l border-[color-mix(in_srgb,var(--oc-vcard-ink)_8%,transparent)] px-3 py-2">
-              <span class="text-[11px] text-[var(--oc-vcard-muted)]">{{ t('personalCenter.memberLevel.discountRate') }}</span>
-              <strong class="text-[14px] font-bold text-[var(--oc-pine)]">{{ discountLabel }}</strong>
-            </div>
-          </div>
         </div>
       </template>
 
@@ -269,7 +243,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Bell, ChevronRight } from 'lucide-vue-next'
-import { postAPI, walletAPI } from '../../api'
+import { postAPI } from '../../api'
 import OrbitProductCatalog from './components/OrbitProductCatalog.vue'
 import AnnouncementModal from '../../components/AnnouncementModal.vue'
 import { useAppStore } from '../../stores/app'
@@ -282,7 +256,7 @@ import { useFooterConfig } from '../../composables/useFooterConfig'
 import { useNavConfig } from '../../composables/useNavConfig'
 import { usePageSeo } from '../../composables/usePageSeo'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const appStore = useAppStore()
 const userAuthStore = useUserAuthStore()
 const userProfileStore = useUserProfileStore()
@@ -293,7 +267,6 @@ const { isListMode, blogEnabled, noticeEnabled } = useNavConfig()
 const catalogMountRef = ref<HTMLElement | null>(null)
 const seoCategoryName = ref('')
 const posts = ref<any[]>([])
-const homeBalance = ref<string | null>(null)
 
 const { shouldShow } = useAnnouncement()
 const activeAnnouncement = ref<HomeAnnouncement | null>(null)
@@ -320,7 +293,6 @@ const {
 const latestSectionVisible = computed(() => blogEnabled.value || noticeEnabled.value)
 const leadPost = computed(() => posts.value[0] || null)
 const showDesktopNoticeCard = computed(() => latestSectionVisible.value && posts.value.length > 0)
-const siteCurrency = computed(() => String(appStore.config?.currency || 'CNY'))
 
 const userDisplayName = computed(() => {
   return String(
@@ -330,21 +302,6 @@ const userDisplayName = computed(() => {
       || userAuthStore.user?.email
       || '',
   ).trim() || t('navbar.personalCenter')
-})
-
-const currentLevelLabel = computed(() => {
-  const lvl = userProfileStore.currentLevel
-  if (!lvl) return t('personalCenter.memberLevel.defaultLevel')
-  const loc = locale.value as string
-  return lvl.name[loc] || lvl.name['zh-CN'] || lvl.name['en'] || lvl.slug || t('personalCenter.memberLevel.defaultLevel')
-})
-
-const discountLabel = computed(() => {
-  const lvl = userProfileStore.currentLevel
-  if (lvl && lvl.discount_rate < 100) {
-    return t('personalCenter.memberLevel.discountOff', { n: lvl.discount_rate / 10 })
-  }
-  return t('personalCenter.memberLevel.noDiscount')
 })
 
 const postTypeLabel = (post: any) => (post?.type === 'notice' ? t('nav.notice') : t('nav.blog'))
@@ -376,16 +333,8 @@ const loadPosts = async () => {
 }
 
 const loadHomeUserSnapshot = async () => {
-  if (!userAuthStore.isAuthenticated) return
-  await Promise.all([
-    walletAPI.account().then((res) => {
-      const bal = res.data?.data?.balance
-      if (bal !== undefined && bal !== null) homeBalance.value = String(bal)
-    }).catch(() => undefined),
-    userProfileStore.loadProfile().catch(() => undefined),
-    userProfileStore.loadRecentOrders(1).catch(() => undefined),
-    userProfileStore.loadMemberLevels().catch(() => undefined),
-  ])
+  if (!userAuthStore.isAuthenticated || userProfileStore.profile) return
+  await userProfileStore.loadProfile().catch(() => undefined)
 }
 
 onMounted(async () => {
