@@ -212,9 +212,9 @@
       <ChevronRight class="h-4 w-4 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />
     </RouterLink>
 
-    <!-- ==================== PRODUCT CATALOG (Card & List Modes + Original Search) ==================== -->
-    <div ref="catalogMountRef">
-      <ProductCatalog
+    <!-- ==================== PRODUCT CATALOG (Horizontal Category Pills + Card & List Modes) ==================== -->
+    <div ref="catalogMountRef" class="scroll-mt-[72px] lg:scroll-mt-[76px]">
+      <OrbitProductCatalog
         :layout="isListMode ? 'list' : 'grid'"
         @category-name="seoCategoryName = $event"
       />
@@ -234,7 +234,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Bell, ChevronRight } from 'lucide-vue-next'
 import { postAPI, walletAPI } from '../../api'
-import ProductCatalog from '../../components/ProductCatalog.vue'
+import OrbitProductCatalog from './components/OrbitProductCatalog.vue'
 import AnnouncementModal from '../../components/AnnouncementModal.vue'
 import { useAppStore } from '../../stores/app'
 import { useUserAuthStore } from '../../stores/userAuth'

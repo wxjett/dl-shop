@@ -594,11 +594,14 @@
       >
         <div
           v-if="mobileSheet"
-          class="fixed inset-0 z-[70] flex items-end bg-black/50 backdrop-blur-[3px] lg:hidden"
+          class="fixed inset-0 z-[70] flex items-end overscroll-none bg-black/50 backdrop-blur-[3px] lg:hidden"
           @click="mobileSheet = null"
+          @touchmove.self.prevent
         >
           <div
-            class="max-h-[80dvh] w-full overflow-y-auto rounded-t-[24px] border-t border-[var(--oc-line-strong)] bg-[var(--oc-surface)] px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-2.5 text-[var(--oc-ink)] shadow-[0_-16px_40px_rgba(0,0,0,0.22)]"
+            role="dialog"
+            aria-modal="true"
+            class="max-h-[80dvh] w-full overflow-y-auto overscroll-contain rounded-t-[24px] border-t border-[var(--oc-line-strong)] bg-[var(--oc-surface)] px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-2.5 text-[var(--oc-ink)] shadow-[0_-16px_40px_rgba(0,0,0,0.22)]"
             @click.stop
           >
             <div class="mx-auto mb-2.5 h-1 w-9 rounded-full bg-[var(--oc-line-strong)]" />
@@ -814,6 +817,39 @@ const contactPopoverOpen = ref(false)
 const langPopoverOpen = ref(false)
 const userMenuOpen = ref(false)
 const mobileSheet = ref<'contact' | 'more' | null>(null)
+let lockedScrollY: number | null = null
+
+const lockBodyScroll = () => {
+  if (typeof window === 'undefined' || lockedScrollY !== null) return
+  lockedScrollY = window.scrollY
+  document.documentElement.style.overflow = 'hidden'
+  document.body.style.overflow = 'hidden'
+  document.body.style.position = 'fixed'
+  document.body.style.top = `-${lockedScrollY}px`
+  document.body.style.left = '0'
+  document.body.style.right = '0'
+  document.body.style.width = '100%'
+}
+
+const unlockBodyScroll = () => {
+  if (typeof window === 'undefined' || lockedScrollY === null) return
+  const restoreY = lockedScrollY
+  lockedScrollY = null
+  document.documentElement.style.overflow = ''
+  document.body.style.overflow = ''
+  document.body.style.position = ''
+  document.body.style.top = ''
+  document.body.style.left = ''
+  document.body.style.right = ''
+  document.body.style.width = ''
+  window.scrollTo({ top: restoreY, left: 0, behavior: 'auto' })
+}
+
+const onWindowKeydown = (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && mobileSheet.value !== null) {
+    mobileSheet.value = null
+  }
+}
 
 const AUTH_ROUTE_NAMES = new Set([
   'user-login',
@@ -997,8 +1033,20 @@ watch(
   },
 )
 
+watch(
+  mobileSheet,
+  (sheet) => {
+    if (sheet !== null) {
+      lockBodyScroll()
+    } else {
+      unlockBodyScroll()
+    }
+  },
+)
+
 onMounted(() => {
   document.body.classList.add('orbit-tokens')
+  window.addEventListener('keydown', onWindowKeydown)
   try {
     const saved = localStorage.getItem(SIDEBAR_STORAGE_KEY)
     if (saved === '1' || saved === '0') {
@@ -1013,6 +1061,8 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  window.removeEventListener('keydown', onWindowKeydown)
+  unlockBodyScroll()
   document.body.classList.remove('orbit-tokens')
 })
 </script>

@@ -391,6 +391,7 @@ body.orbit-tokens {
 }
 
 /* Container-aware product grid: prevent price + CNY from overlapping cart button on 1024px / 320px */
+.orbit-scope .orbit-catalog-stage,
 .orbit-scope .flex-1:has(> section > .grid > .pcard),
 .orbit-scope .flex-1:has(> .grid > .pcard) {
   container-type: inline-size;
@@ -400,6 +401,14 @@ body.orbit-tokens {
   container-type: inline-size;
   container-name: orbit-pcard;
   overflow: hidden;
+}
+/* Full-bleed proportional product cover inside Orbit cards: avoid cropping wide cards & reduce gray margin */
+.orbit-scope .pcard .pcard-tile {
+  width: auto;
+  height: auto;
+  max-width: 88%;
+  max-height: 84%;
+  object-fit: contain;
 }
 .orbit-scope .pcard > div:last-child > div:last-child {
   flex-wrap: wrap;
@@ -443,13 +452,11 @@ body.orbit-tokens {
   }
 }
 
-.orbit-scope .catalog-aside {
-  border: 1px solid var(--oc-line);
-  box-shadow: var(--oc-shadow-card);
-}
 @media (min-width: 1024px) {
   .orbit-scope .catalog-aside {
     top: 76px;
+    border: 1px solid var(--oc-line);
+    box-shadow: var(--oc-shadow-card);
   }
 }
 
