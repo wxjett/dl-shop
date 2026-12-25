@@ -68,73 +68,105 @@
       </div>
 
       <!-- Default Orbital Brand Vault Hero (When no backend banners are configured) -->
-      <div v-else class="oc-vault flex flex-col justify-between gap-4 p-5 md:p-6">
-        <svg class="pointer-events-none absolute -right-7 -top-9 h-[250px] w-[250px] opacity-40" viewBox="0 0 260 260" fill="none" aria-hidden="true">
-          <ellipse cx="130" cy="130" rx="112" ry="52" transform="rotate(-24 130 130)" stroke="currentColor" stroke-opacity="0.14" stroke-width="1.2" />
-          <ellipse cx="130" cy="130" rx="84" ry="38" transform="rotate(-24 130 130)" stroke="#34bf26" stroke-opacity="0.34" stroke-width="1.2" />
-          <circle cx="196" cy="98" r="4" fill="#34bf26" />
-        </svg>
-
-        <div class="relative z-10">
-          <span class="mb-2.5 inline-flex items-center gap-1.5 rounded-full bg-[var(--oc-volt-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--oc-pine)]">
-            <span class="oc-volt-dot h-1.5 w-1.5" />
-            {{ t('home.hero.badge') }}
-          </span>
-          <h1 class="text-[22px] font-bold leading-snug tracking-[-0.03em] text-[var(--oc-vcard-ink)] md:text-[28px]">
-            {{ userAuthStore.isAuthenticated ? t('orbit.home.welcomeBack', { name: userDisplayName }) : brandSiteName }}
-          </h1>
-          <p class="mt-2 max-w-[54ch] text-[13.5px] text-[var(--oc-vcard-muted)]">
-            {{ brandDescription || t('home.hero.subtitle') }}
-          </p>
-        </div>
-
-        <div class="relative z-10 flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            class="oc-btn oc-btn-volt"
-            @click="scrollToCatalog"
+      <template v-else>
+        <!-- Mobile Compact Single-Line Strip (< md) -->
+        <div class="oc-vault flex items-center justify-between gap-3 rounded-[16px] px-3.5 py-2.5 md:hidden">
+          <svg class="pointer-events-none absolute -right-5 -top-8 h-[130px] w-[130px] opacity-35" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+            <ellipse cx="130" cy="130" rx="112" ry="52" transform="rotate(-24 130 130)" stroke="currentColor" stroke-opacity="0.14" stroke-width="1.4" />
+            <ellipse cx="130" cy="130" rx="84" ry="38" transform="rotate(-24 130 130)" stroke="#34bf26" stroke-opacity="0.34" stroke-width="1.4" />
+            <circle cx="196" cy="98" r="4" fill="#34bf26" />
+          </svg>
+          <div class="relative z-10 flex min-w-0 items-center gap-2">
+            <span class="oc-volt-dot" />
+            <span class="truncate text-[13px] font-semibold text-[var(--oc-vcard-ink)]">
+              {{ brandDescription || t('home.hero.badge') }}
+            </span>
+          </div>
+          <RouterLink
+            v-if="userAuthStore.isAuthenticated"
+            to="/me/orders"
+            class="oc-btn oc-btn-glass relative z-10 h-8 shrink-0 px-3 text-[12px]"
           >
-            {{ t('home.hero.cta') }}
-          </button>
-          <template v-if="userAuthStore.isAuthenticated">
-            <RouterLink to="/me/orders" class="oc-btn oc-btn-glass">
-              {{ t('personalCenter.tabs.orders') }}
-            </RouterLink>
-            <RouterLink to="/me/wallet" class="oc-btn oc-btn-glass hidden sm:inline-flex">
-              {{ t('personalCenter.tabs.wallet') }}
-            </RouterLink>
-          </template>
-          <RouterLink v-else to="/guest/orders" class="oc-btn oc-btn-glass">
+            {{ t('personalCenter.tabs.orders') }}
+          </RouterLink>
+          <RouterLink
+            v-else
+            to="/guest/orders"
+            class="oc-btn oc-btn-glass relative z-10 h-8 shrink-0 px-3 text-[12px]"
+          >
             {{ t('navbar.guestOrders') }}
           </RouterLink>
         </div>
 
-        <!-- Logged-in compact desktop asset bar (hidden on mobile to keep mobile aligned with classic density) -->
-        <div
-          v-if="userAuthStore.isAuthenticated"
-          class="relative z-10 hidden grid-cols-4 overflow-hidden rounded-[14px] border border-[color-mix(in_srgb,var(--oc-vcard-ink)_8%,transparent)] bg-[color-mix(in_srgb,var(--oc-vcard-ink)_4%,transparent)] tabular-nums md:grid"
-        >
-          <div class="flex flex-col gap-0.5 px-3.5 py-2.5">
-            <span class="text-[11px] text-[var(--oc-vcard-muted)]">{{ t('personalCenter.tabs.wallet') }}</span>
-            <strong class="text-[15.5px] font-bold">
-              {{ homeBalance ?? '—' }}
-              <em v-if="homeBalance !== null" class="ml-0.5 text-[10.5px] not-italic text-[var(--oc-pine)]">{{ siteCurrency }}</em>
-            </strong>
+        <!-- Desktop Orbital Brand Vault Card (>= md) -->
+        <div class="oc-vault hidden flex-col justify-between gap-4 p-6 md:flex">
+          <svg class="pointer-events-none absolute -right-7 -top-9 h-[250px] w-[250px] opacity-40" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+            <ellipse cx="130" cy="130" rx="112" ry="52" transform="rotate(-24 130 130)" stroke="currentColor" stroke-opacity="0.14" stroke-width="1.2" />
+            <ellipse cx="130" cy="130" rx="84" ry="38" transform="rotate(-24 130 130)" stroke="#34bf26" stroke-opacity="0.34" stroke-width="1.2" />
+            <circle cx="196" cy="98" r="4" fill="#34bf26" />
+          </svg>
+
+          <div class="relative z-10">
+            <span class="mb-2.5 inline-flex items-center gap-1.5 rounded-full bg-[var(--oc-volt-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--oc-pine)]">
+              <span class="oc-volt-dot h-1.5 w-1.5" />
+              {{ t('home.hero.badge') }}
+            </span>
+            <h1 class="text-[28px] font-bold leading-snug tracking-[-0.03em] text-[var(--oc-vcard-ink)]">
+              {{ userAuthStore.isAuthenticated ? t('orbit.home.welcomeBack', { name: userDisplayName }) : brandSiteName }}
+            </h1>
+            <p class="mt-2 max-w-[54ch] text-[13.5px] text-[var(--oc-vcard-muted)]">
+              {{ brandDescription || t('home.hero.subtitle') }}
+            </p>
           </div>
-          <div class="flex flex-col gap-0.5 border-l border-[color-mix(in_srgb,var(--oc-vcard-ink)_8%,transparent)] px-3.5 py-2.5">
-            <span class="text-[11px] text-[var(--oc-vcard-muted)]">{{ t('personalCenter.tabs.orders') }}</span>
-            <strong class="text-[15.5px] font-bold">{{ userProfileStore.ordersTotal }}</strong>
+
+          <div class="relative z-10 flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              class="oc-btn oc-btn-volt"
+              @click="scrollToCatalog"
+            >
+              {{ t('home.hero.cta') }}
+            </button>
+            <template v-if="userAuthStore.isAuthenticated">
+              <RouterLink to="/me/orders" class="oc-btn oc-btn-glass">
+                {{ t('personalCenter.tabs.orders') }}
+              </RouterLink>
+              <RouterLink to="/me/wallet" class="oc-btn oc-btn-glass">
+                {{ t('personalCenter.tabs.wallet') }}
+              </RouterLink>
+            </template>
+            <RouterLink v-else to="/guest/orders" class="oc-btn oc-btn-glass">
+              {{ t('navbar.guestOrders') }}
+            </RouterLink>
           </div>
-          <div class="flex flex-col gap-0.5 border-l border-[color-mix(in_srgb,var(--oc-vcard-ink)_8%,transparent)] px-3.5 py-2.5">
-            <span class="text-[11px] text-[var(--oc-vcard-muted)]">{{ t('personalCenter.memberLevel.currentLevel') }}</span>
-            <strong class="truncate text-[14.5px] font-bold">{{ currentLevelLabel }}</strong>
-          </div>
-          <div class="flex flex-col gap-0.5 border-l border-[color-mix(in_srgb,var(--oc-vcard-ink)_8%,transparent)] px-3.5 py-2.5">
-            <span class="text-[11px] text-[var(--oc-vcard-muted)]">{{ t('personalCenter.memberLevel.discountRate') }}</span>
-            <strong class="text-[14.5px] font-bold text-[var(--oc-pine)]">{{ discountLabel }}</strong>
+
+          <!-- Logged-in compact desktop asset bar -->
+          <div
+            v-if="userAuthStore.isAuthenticated"
+            class="relative z-10 grid grid-cols-4 overflow-hidden rounded-[14px] border border-[color-mix(in_srgb,var(--oc-vcard-ink)_8%,transparent)] bg-[color-mix(in_srgb,var(--oc-vcard-ink)_4%,transparent)] tabular-nums"
+          >
+            <div class="flex flex-col gap-0.5 px-3.5 py-2.5">
+              <span class="text-[11px] text-[var(--oc-vcard-muted)]">{{ t('personalCenter.tabs.wallet') }}</span>
+              <strong class="text-[15.5px] font-bold">
+                {{ homeBalance ?? '—' }}
+                <em v-if="homeBalance !== null" class="ml-0.5 text-[10.5px] not-italic text-[var(--oc-pine)]">{{ siteCurrency }}</em>
+              </strong>
+            </div>
+            <div class="flex flex-col gap-0.5 border-l border-[color-mix(in_srgb,var(--oc-vcard-ink)_8%,transparent)] px-3.5 py-2.5">
+              <span class="text-[11px] text-[var(--oc-vcard-muted)]">{{ t('personalCenter.tabs.orders') }}</span>
+              <strong class="text-[15.5px] font-bold">{{ userProfileStore.ordersTotal }}</strong>
+            </div>
+            <div class="flex flex-col gap-0.5 border-l border-[color-mix(in_srgb,var(--oc-vcard-ink)_8%,transparent)] px-3.5 py-2.5">
+              <span class="text-[11px] text-[var(--oc-vcard-muted)]">{{ t('personalCenter.memberLevel.currentLevel') }}</span>
+              <strong class="truncate text-[14.5px] font-bold">{{ currentLevelLabel }}</strong>
+            </div>
+            <div class="flex flex-col gap-0.5 border-l border-[color-mix(in_srgb,var(--oc-vcard-ink)_8%,transparent)] px-3.5 py-2.5">
+              <span class="text-[11px] text-[var(--oc-vcard-muted)]">{{ t('personalCenter.memberLevel.discountRate') }}</span>
+              <strong class="text-[14.5px] font-bold text-[var(--oc-pine)]">{{ discountLabel }}</strong>
+            </div>
           </div>
         </div>
-      </div>
+      </template>
 
       <!-- Right: Latest Announcements & Posts Bento Card (Desktop) -->
       <aside

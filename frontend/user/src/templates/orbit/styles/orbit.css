@@ -465,6 +465,21 @@ body.orbit-tokens {
   body.orbit-tokens > div:has(.toast-item) {
     bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
   }
+
+  /* Mobile Product Detail: tighten hero stage to 16:10 so purchase CTA buttons fit above the fold */
+  .orbit-scope .product-detail-page .aspect-\[4\/3\] {
+    aspect-ratio: 16 / 10;
+    max-height: 215px;
+    padding: 0.875rem;
+  }
+  .orbit-scope .product-detail-page .stage-tile {
+    min-height: 0;
+    max-height: 100%;
+    max-width: 88%;
+  }
+  .orbit-scope .product-detail-page .buy-panel {
+    padding: 1rem;
+  }
 }
 
 /* Harmonize shared Personal Center sub-panels (.pc-panels) */
