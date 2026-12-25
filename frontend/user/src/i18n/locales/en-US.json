@@ -1818,6 +1818,7 @@
     "affiliate": {
       "statusActive": "Status: Active",
       "statusDisabled": "Status: Disabled",
+      "shareHint": "Share your link with friends to earn automatic commissions",
       "totalClicks": "Total Clicks",
       "validOrders": "Valid Orders"
     },

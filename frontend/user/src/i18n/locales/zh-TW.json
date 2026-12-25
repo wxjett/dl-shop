@@ -1818,6 +1818,7 @@
     "affiliate": {
       "statusActive": "推廣狀態：已開通",
       "statusDisabled": "推廣狀態：已停用",
+      "shareHint": "複製分享給好友，成交後自動結算返利佣金",
       "totalClicks": "累計點擊",
       "validOrders": "有效訂單"
     },

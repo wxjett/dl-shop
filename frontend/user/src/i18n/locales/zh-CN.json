@@ -1818,6 +1818,7 @@
     "affiliate": {
       "statusActive": "推广状态：已开通",
       "statusDisabled": "推广状态：已禁用",
+      "shareHint": "复制分享给好友，成交后自动结算返利佣金",
       "totalClicks": "累计点击",
       "validOrders": "有效订单"
     },

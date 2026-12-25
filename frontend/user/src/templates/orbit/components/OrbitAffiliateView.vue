@@ -50,31 +50,31 @@
           <AlertDescription>{{ t('personalCenter.affiliate.disabledNotice') }}</AlertDescription>
         </Alert>
 
-        <!-- Top Orbital Split Hero Card: Left = Promotion Link + Copy, Right = Merged Conversion Panel -->
-        <section class="oc-vault p-5 md:p-6">
-          <svg class="pointer-events-none absolute -right-7 -top-9 h-[240px] w-[240px] opacity-40" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+        <!-- Top Orbital Split Hero Card: Option A — Focus on Promotion Link + Frameless Subtle Stats -->
+        <section class="oc-vault p-5 md:px-6 md:py-5">
+          <svg class="pointer-events-none absolute -right-7 -top-10 h-[230px] w-[230px] opacity-35" viewBox="0 0 260 260" fill="none" aria-hidden="true">
             <ellipse cx="130" cy="130" rx="112" ry="52" transform="rotate(-24 130 130)" stroke="currentColor" stroke-opacity="0.14" stroke-width="1.2" />
             <ellipse cx="130" cy="130" rx="84" ry="38" transform="rotate(-24 130 130)" stroke="#34bf26" stroke-opacity="0.34" stroke-width="1.2" />
             <circle cx="196" cy="98" r="4" fill="#34bf26" />
           </svg>
 
-          <div class="relative z-10 grid grid-cols-1 items-center gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(260px,0.9fr)]">
-            <!-- Left: Code & URL Copy Strip -->
-            <div class="flex min-w-0 flex-col gap-3">
-              <div>
-                <span class="inline-flex items-center rounded-full bg-[var(--oc-volt-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--oc-pine)]">
+          <div class="relative z-10 grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-7">
+            <!-- Left: Code & URL Copy Strip (Primary Visual Focus) -->
+            <div class="flex min-w-0 flex-col gap-2.5">
+              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                <span class="inline-flex items-center rounded-full bg-[var(--oc-volt-soft)] px-2.5 py-0.5 text-[11.5px] font-bold text-[var(--oc-pine)]">
                   {{ t('personalCenter.affiliate.affiliateCode') }}
                 </span>
-                <p class="mt-2 text-[13px] text-[var(--oc-vcard-muted)]">
-                  {{ t('personalCenter.affiliate.subtitle') }}
-                </p>
+                <span class="text-[12.5px] text-[var(--oc-vcard-muted)]">
+                  {{ t('orbit.affiliate.shareHint') }}
+                </span>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2.5 rounded-[14px] border border-[var(--oc-line)] bg-[color-mix(in_srgb,var(--oc-surface)_80%,transparent)] px-3 py-2.5">
-                <span class="rounded-lg bg-[var(--oc-volt-soft)] px-2.5 py-1 font-mono text-[13px] font-bold text-[var(--oc-pine)]">
+              <div class="flex flex-wrap items-center gap-2.5 rounded-[15px] border border-[var(--oc-line-strong)] bg-[var(--oc-surface)] px-3 py-2.5 shadow-[0_2px_10px_-6px_rgba(18,22,18,0.12)]">
+                <span class="rounded-lg bg-[var(--oc-volt-soft)] px-2.5 py-1 font-mono text-[12.5px] font-bold text-[var(--oc-pine)]">
                   {{ dashboard.affiliate_code || '-' }}
                 </span>
-                <span class="min-w-[160px] flex-1 break-all font-mono text-[12.5px] text-[var(--oc-ink-2)]">
+                <span class="min-w-[160px] flex-1 break-all font-mono text-[13px] font-medium text-[var(--oc-ink)]">
                   {{ promotionUrl }}
                 </span>
                 <button
@@ -88,35 +88,31 @@
               </div>
             </div>
 
-            <!-- Right: Merged Conversion Rate + Clicks + Valid Orders (No duplicate Withdrawn!) -->
-            <div class="flex flex-col gap-3 rounded-[16px] border border-[color-mix(in_srgb,var(--oc-vcard-ink)_9%,transparent)] bg-[color-mix(in_srgb,var(--oc-surface)_72%,transparent)] p-4 tabular-nums backdrop-blur-sm">
-              <div class="flex items-baseline justify-between gap-2">
-                <span class="text-xs font-semibold text-[var(--oc-vcard-muted)]">
+            <!-- Right: Option A Frameless Subtle Stats Bar (No white box, no progress bar) -->
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[color-mix(in_srgb,var(--oc-vcard-ink)_10%,transparent)] pt-3.5 tabular-nums lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+              <div class="flex min-w-[68px] flex-col gap-0.5">
+                <span class="text-[11.5px] font-medium text-[var(--oc-vcard-muted)]">
                   {{ t('personalCenter.affiliate.conversionRate') }}
                 </span>
-                <strong class="text-[28px] font-extrabold leading-none tracking-[-0.04em] text-[var(--oc-pine)]">
+                <strong class="text-[18px] font-bold leading-snug tracking-[-0.025em] text-[var(--oc-pine)]">
                   {{ conversionRateText }}
                 </strong>
               </div>
-              <div class="h-[7px] w-full overflow-hidden rounded-full bg-[var(--oc-muted-surface)]">
-                <div
-                  class="h-full rounded-full bg-[var(--oc-volt)] transition-all duration-300"
-                  :style="{ width: `${conversionRateProgress}%` }"
-                />
+              <div class="flex min-w-[60px] flex-col gap-0.5">
+                <span class="text-[11.5px] font-medium text-[var(--oc-vcard-muted)]">
+                  {{ t('orbit.affiliate.totalClicks') }}
+                </span>
+                <strong class="text-[18px] font-bold leading-snug tracking-[-0.025em] text-[var(--oc-vcard-ink)]">
+                  {{ dashboard.click_count || 0 }}
+                </strong>
               </div>
-              <div class="grid grid-cols-2 gap-3 border-t border-[color-mix(in_srgb,var(--oc-vcard-ink)_8%,transparent)] pt-2.5">
-                <div class="flex flex-col gap-0.5">
-                  <span class="text-[11.5px] text-[var(--oc-vcard-muted)]">{{ t('orbit.affiliate.totalClicks') }}</span>
-                  <strong class="text-[16px] font-bold text-[var(--oc-vcard-ink)]">
-                    {{ dashboard.click_count || 0 }}
-                  </strong>
-                </div>
-                <div class="flex flex-col gap-0.5 border-l border-[color-mix(in_srgb,var(--oc-vcard-ink)_8%,transparent)] pl-3">
-                  <span class="text-[11.5px] text-[var(--oc-vcard-muted)]">{{ t('orbit.affiliate.validOrders') }}</span>
-                  <strong class="text-[16px] font-bold text-[var(--oc-vcard-ink)]">
-                    {{ dashboard.valid_order_count || 0 }}
-                  </strong>
-                </div>
+              <div class="flex min-w-[60px] flex-col gap-0.5">
+                <span class="text-[11.5px] font-medium text-[var(--oc-vcard-muted)]">
+                  {{ t('orbit.affiliate.validOrders') }}
+                </span>
+                <strong class="text-[18px] font-bold leading-snug tracking-[-0.025em] text-[var(--oc-vcard-ink)]">
+                  {{ dashboard.valid_order_count || 0 }}
+                </strong>
               </div>
             </div>
           </div>
@@ -436,7 +432,6 @@ const conversionRateValue = computed(() => {
 })
 
 const conversionRateText = computed(() => `${conversionRateValue.value.toFixed(2)}%`)
-const conversionRateProgress = computed(() => Math.min(100, Math.max(0, conversionRateValue.value)))
 
 const formatDate = (raw?: string) => {
   if (!raw) return '-'
