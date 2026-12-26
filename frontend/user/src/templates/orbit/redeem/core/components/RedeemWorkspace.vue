@@ -269,6 +269,14 @@
                       <span>{{ openSessionBtnLabel }} ↗</span>
                     </a>
                     <button
+                      type="button"
+                      class="rdm-btn rdm-btn-ghost rdm-btn-sm"
+                      @click="pasteSessionValue(field.key)"
+                    >
+                      <ClipboardPaste :size="14" aria-hidden="true" />
+                      <span>{{ targetForm[field.key] ? repasteBtnLabel : copy.pasteBtn }}</span>
+                    </button>
+                    <button
                       v-if="activeClient.isMock"
                       type="button"
                       class="rdm-btn rdm-btn-ghost rdm-btn-sm"
@@ -295,6 +303,7 @@
                   spellcheck="false"
                   @input="onSessionInput(field.key, ($event.target as HTMLTextAreaElement).value)"
                 />
+                <p v-if="sessionPasteHint" class="rdm-helper">{{ sessionPasteHint }}</p>
                 <div v-if="parsedSession && !parsedSession.ok" class="rdm-alert is-error">
                   <AlertCircle :size="16" style="flex-shrink:0;margin-top:2px;" aria-hidden="true" />
                   <span>{{ parsedSession.error }}</span>
@@ -868,9 +877,10 @@ const verifiedTagLabel = computed(() => (isEn.value ? 'Verified' : props.locale 
 const openSessionBtnLabel = computed(() => (isEn.value ? 'Open Session Page' : '打开获取 Session'))
 const defaultSessionPlaceholder = computed(() =>
   isEn.value
-    ? 'Steps to copy your Session:\n1. Sign in to your ChatGPT account in this browser, then click "Open Session Page" above\n2. Press Ctrl+A and Ctrl+C to copy the entire response\n3. Return here and press Ctrl+V to paste (full JSON starting with { and ending with })'
-    : '获取与粘贴步骤：\n1. 请先在当前浏览器中登录您的 ChatGPT 账号，然后点击右上角「打开获取 Session」\n2. 在新打开的页面中按 Ctrl+A 全选，再按 Ctrl+C 复制全部内容\n3. 回到本页按 Ctrl+V 粘贴到此处（以 { 开头、} 结尾的完整内容）',
+    ? 'Steps to copy your Session:\n1. Sign in to your ChatGPT account in this browser, then click "Open Session Page" above\n2. Press Ctrl+A and Ctrl+C to copy the entire response\n3. Return here and click "Paste" or press Ctrl+V (full JSON starting with { and ending with })'
+    : '获取与粘贴步骤：\n1. 请先在当前浏览器中登录您的 ChatGPT 账号，然后点击右上角「打开获取 Session」\n2. 在新打开的页面中按 Ctrl+A 全选，再按 Ctrl+C 复制全部内容\n3. 回到本页点击「粘贴」或按 Ctrl+V 粘贴到此处（以 { 开头、} 结尾的完整内容）',
 )
+const repasteBtnLabel = computed(() => (isEn.value ? 'Repaste' : '重新粘贴'))
 function safeFetchUrl(url?: string): string {
   const clean = (url || '').trim()
   if (!clean) return ''
@@ -1073,6 +1083,8 @@ const targetForm = reactive<Record<string, string>>({})
 const parsedSession = ref<{ ok: true; email: string } | { ok: false; error: string } | null>(null)
 const precheckState = ref<'idle' | 'checking' | 'done'>('idle')
 const precheckResult = ref<PrecheckAccountResponse | null>(null)
+const sessionPasteHint = ref('')
+let sessionPasteHintTimer: ReturnType<typeof setTimeout> | null = null
 let lastPrecheckedRaw = ''
 let precheckSeq = 0
 const confirmChecked = ref(false)
@@ -1352,6 +1364,7 @@ function triggerManualPrecheck() {
 }
 
 function onSessionInput(key: string, val: string) {
+  sessionPasteHint.value = ''
   targetForm[key] = val
   parsedSession.value = parseSessionLocally(val)
   if (!parsedSession.value || !parsedSession.value.ok) {
@@ -1596,6 +1609,7 @@ function resetToVerify() {
   verifiedData.value = null
   Object.keys(targetForm).forEach((k) => delete targetForm[k])
   parsedSession.value = null
+  sessionPasteHint.value = ''
   resetPrecheckState()
   submitError.value = ''
   verifyError.value = null
@@ -1631,6 +1645,32 @@ function fillSampleCard(code: string) {
   }
   resetToVerify()
   cardCodeInput.value = code
+}
+
+function showSessionPasteHint(msg: string) {
+  sessionPasteHint.value = msg
+  if (sessionPasteHintTimer !== null) clearTimeout(sessionPasteHintTimer)
+  sessionPasteHintTimer = setTimeout(() => {
+    sessionPasteHint.value = ''
+    sessionPasteHintTimer = null
+  }, 3000)
+}
+
+async function pasteSessionValue(key: string) {
+  try {
+    const text = await navigator.clipboard.readText()
+    if (!text || !text.trim()) {
+      showSessionPasteHint(isEn.value ? 'Clipboard is empty.' : '剪贴板为空，请先复制 Session 内容。')
+      return
+    }
+    onSessionInput(key, text)
+  } catch {
+    showSessionPasteHint(
+      isEn.value
+        ? 'Browser blocked clipboard access — click inside the box and press Ctrl+V.'
+        : '浏览器未授予剪贴板读取权限，请点击输入框后按 Ctrl+V 粘贴。',
+    )
+  }
 }
 
 async function pasteCardCode(target: 'single' | 'query') {
@@ -1707,6 +1747,10 @@ onMounted(async () => {
 onUnmounted(() => {
   document.removeEventListener('click', onDocClick)
   stopPolling()
+  if (sessionPasteHintTimer !== null) {
+    clearTimeout(sessionPasteHintTimer)
+    sessionPasteHintTimer = null
+  }
 })
 </script>
 
