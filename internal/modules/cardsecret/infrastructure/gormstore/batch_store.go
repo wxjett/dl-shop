@@ -8,6 +8,7 @@ import (
 	cardsecretdomain "github.com/dujiao-next/internal/modules/cardsecret/domain"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 // BatchStore 是卡密批次端口的 GORM 实现。
@@ -34,7 +35,17 @@ func (r *BatchStore) Create(batch *cardsecretdomain.Batch) error {
 	if batch == nil {
 		return errors.New("batch is nil")
 	}
-	return r.db.Create(batch).Error
+	result := r.db.Clauses(clause.OnConflict{
+		Columns:   []clause.Column{{Name: "batch_no"}},
+		DoNothing: true,
+	}).Create(batch)
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return cardsecretcontract.ErrBatchNoConflict
+	}
+	return nil
 }
 
 // GetByID 获取批次

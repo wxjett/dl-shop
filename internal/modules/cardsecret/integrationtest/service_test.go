@@ -2,12 +2,11 @@ package integrationtest
 
 import (
 	"bytes"
-	"fmt"
+	"crypto/rand"
 	"mime/multipart"
 	"net/http/httptest"
 	"strings"
 	"testing"
-	"time"
 
 	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
 	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
@@ -57,13 +56,18 @@ func NewCardSecretService(
 
 func setupCardSecretServiceTestDB(t *testing.T) *gorm.DB {
 	t.Helper()
-	dsn := fmt.Sprintf("file:card_secret_service_test_%d?mode=memory&cache=shared", time.Now().UnixNano())
+	dsn := "file:card_secret_service_test_" + rand.Text() + "?mode=memory&cache=shared"
 	db, err := gorm.Open(sqlite.Open(dsn), &gorm.Config{
 		DisableForeignKeyConstraintWhenMigrating: true,
 	})
 	if err != nil {
 		t.Fatalf("open sqlite failed: %v", err)
 	}
+	pool, err := db.DB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { pool.Close() })
 	if err := db.AutoMigrate(
 		&productdomain.Product{},
 		&productdomain.ProductSKU{},
@@ -889,5 +893,57 @@ func TestExportAvailableCardSecretsDeletesAfterExport(t *testing.T) {
 	}
 	if len(rows) != 1 || rows[0].Secret != "EXP-D-002" || rows[0].Status != cardsecretdomain.StatusAvailable {
 		t.Fatalf("unexpected remaining rows: %+v", rows)
+	}
+}
+
+func TestBatchNumberConflictRetry(t *testing.T) {
+	db := setupCardSecretServiceTestDB(t)
+	product := &productdomain.Product{CategoryID: 1, Slug: "batch-retry", TitleJSON: jsonmap.JSON{"en-US": "Batch retry"}, FulfillmentType: constants.FulfillmentTypeAuto, IsActive: true}
+	if err := db.Create(product).Error; err != nil {
+		t.Fatal(err)
+	}
+	sku := &productdomain.ProductSKU{ProductID: product.ID, SKUCode: productdomain.DefaultSKUCode, IsActive: true}
+	if err := db.Create(sku).Error; err != nil {
+		t.Fatal(err)
+	}
+	svc := NewCardSecretService(cardsecretgormstore.New(db), cardsecretgormstore.NewBatch(db),
+		productgormstore.NewProductStore(db), productgormstore.NewSKUStore(db))
+	input := CreateCardSecretBatchInput{ProductID: product.ID, BatchNo: "reserved", Secrets: []string{"first"}}
+	if _, _, err := svc.CreateCardSecretBatch(input); err != nil {
+		t.Fatal(err)
+	}
+	input.Secrets = []string{"second"}
+	if _, _, err := svc.CreateCardSecretBatch(input); err != cardsecretapp.ErrBatchCreateFailed {
+		t.Fatalf("explicit duplicate must fail: %v", err)
+	}
+
+	// Force an actual unique-key collision on the first auto-generated number.
+	attempts := 0
+	forceAll := false
+	if err := db.Callback().Create().Before("gorm:create").Register("test:batch_collision", func(tx *gorm.DB) {
+		if batch, ok := tx.Statement.Dest.(*cardsecretdomain.Batch); ok {
+			attempts++
+			if attempts == 1 || forceAll {
+				batch.BatchNo = "reserved"
+			}
+		}
+	}); err != nil {
+		t.Fatal(err)
+	}
+	input.BatchNo = ""
+	batch, n, err := svc.CreateCardSecretBatch(input)
+	if err != nil || n != 1 || attempts != 2 || !strings.HasPrefix(batch.BatchNo, "BATCH-") {
+		t.Fatalf("retry failed: attempts=%d batch=%+v count=%d err=%v", attempts, batch, n, err)
+	}
+	forceAll, attempts = true, 0
+	input.Secrets = []string{"third"}
+	if _, _, err := svc.CreateCardSecretBatch(input); err != cardsecretapp.ErrBatchCreateFailed || attempts != 5 {
+		t.Fatalf("retry limit: attempts=%d err=%v", attempts, err)
+	}
+	for _, model := range []any{&cardsecretdomain.Batch{}, &cardsecretdomain.Secret{}} {
+		var count int64
+		if err := db.Model(model).Count(&count).Error; err != nil || count != 2 {
+			t.Fatalf("unexpected %T count=%d err=%v", model, count, err)
+		}
 	}
 }

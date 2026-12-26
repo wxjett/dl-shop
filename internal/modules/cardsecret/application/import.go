@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math/rand"
+	"math/rand/v2"
 	"mime/multipart"
 	"strconv"
 	"strings"
@@ -58,9 +58,6 @@ func (s *Service) CreateCardSecretBatch(input CreateCardSecretBatchInput) (*card
 	}
 
 	batchNo := strings.TrimSpace(input.BatchNo)
-	if batchNo == "" {
-		batchNo = generateBatchNo()
-	}
 	source := strings.TrimSpace(input.Source)
 	if source == "" {
 		source = constants.CardSecretSourceManual
@@ -85,8 +82,18 @@ func (s *Service) CreateCardSecretBatch(input CreateCardSecretBatchInput) (*card
 		return nil, 0, ErrBatchCreateFailed
 	}
 	err = s.transactions.Transaction(func(secretRepo cardsecretcontract.Repository, batchRepo cardsecretcontract.BatchRepository) error {
-		if err := batchRepo.Create(batch); err != nil {
-			return ErrBatchCreateFailed
+		const maxAttempts = 5
+		for attempt := 1; ; attempt++ {
+			if batchNo == "" {
+				batch.BatchNo = generateBatchNo()
+			}
+			err := batchRepo.Create(batch)
+			if err == nil {
+				break
+			}
+			if batchNo != "" || attempt >= maxAttempts || !errors.Is(err, cardsecretcontract.ErrBatchNoConflict) {
+				return ErrBatchCreateFailed
+			}
 		}
 		items := make([]cardsecretdomain.Secret, 0, len(normalized))
 		for _, secret := range normalized {
@@ -231,6 +238,5 @@ func parseCSVSecrets(reader io.Reader) ([]string, error) {
 
 func generateBatchNo() string {
 	now := time.Now().Format("20060102150405")
-	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
-	return fmt.Sprintf("BATCH-%s-%04d", now, rng.Intn(10000))
+	return fmt.Sprintf("BATCH-%s-%04d", now, rand.IntN(10000))
 }

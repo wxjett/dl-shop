@@ -1,7 +1,7 @@
 package gormstore
 
 import (
-	"fmt"
+	"crypto/rand"
 	"testing"
 	"time"
 
@@ -14,11 +14,16 @@ import (
 
 func openTestStore(t *testing.T) *Store {
 	t.Helper()
-	dsn := fmt.Sprintf("file:downstream_callback_%d?mode=memory&cache=shared", time.Now().UnixNano())
+	dsn := "file:downstream_callback_" + rand.Text() + "?mode=memory&cache=shared"
 	db, err := gorm.Open(sqlite.Open(dsn), &gorm.Config{})
 	if err != nil {
 		t.Fatalf("open sqlite: %v", err)
 	}
+	pool, err := db.DB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { pool.Close() })
 	if err := db.AutoMigrate(&downstreamdomain.OrderRef{}); err != nil {
 		t.Fatalf("migrate order refs: %v", err)
 	}
@@ -56,7 +61,9 @@ func TestStoreFiltersPendingAndCredentialLists(t *testing.T) {
 		{OrderID: 3, ApiCredentialID: 5, CallbackURL: "https://three.example", CallbackStatus: downstreamdomain.StatusSent},
 		{OrderID: 4, ApiCredentialID: 6, CallbackURL: "https://four.example", CallbackStatus: downstreamdomain.StatusPending},
 	}
+	createdAt := time.Unix(1700000000, 0)
 	for _, ref := range refs {
+		ref.CreatedAt = createdAt
 		if err := store.Create(ref); err != nil {
 			t.Fatalf("create ref for order %d: %v", ref.OrderID, err)
 		}
@@ -80,5 +87,13 @@ func TestStoreFiltersPendingAndCredentialLists(t *testing.T) {
 	}
 	if total != 2 || len(listed) != 1 || listed[0].OrderID != 2 {
 		t.Fatalf("credential list mismatch: total=%d refs=%#v", total, listed)
+	}
+	second, total, err := store.ListByCredentialID(5, downstreamcontract.RefListFilter{
+		CallbackStatus: downstreamdomain.StatusPending,
+		Page:           2,
+		PageSize:       1,
+	})
+	if err != nil || total != 2 || len(second) != 1 || second[0].OrderID != 1 {
+		t.Fatalf("second page mismatch: total=%d refs=%#v err=%v", total, second, err)
 	}
 }

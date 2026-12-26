@@ -1,6 +1,7 @@
 package contract
 
 import (
+	"errors"
 	"time"
 
 	cardsecretdomain "github.com/dujiao-next/internal/modules/cardsecret/domain"
@@ -33,6 +34,8 @@ type Repository interface {
 	MarkUsed(ids []uint, orderID uint, usedAt time.Time) (int64, error)
 	DeleteByProduct(productID uint) error
 }
+
+var ErrBatchNoConflict = errors.New("card secret batch number already exists")
 
 // BatchRepository 持久化卡密导入批次。
 type BatchRepository interface {
