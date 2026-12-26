@@ -368,18 +368,20 @@
                   {{ field.label }}
                   <span v-if="field.required" style="color:var(--rdm-danger);">*</span>
                 </label>
-                <select
-                  v-if="field.type === 'select'"
-                  :id="`rdm-field-${field.key}`"
-                  v-model="targetForm[field.key]"
-                  class="rdm-select"
-                  :required="field.required"
-                >
-                  <option value="" disabled>{{ field.placeholder || '-' }}</option>
-                  <option v-for="opt in field.options || []" :key="opt.value" :value="opt.value">
-                    {{ opt.label }}
-                  </option>
-                </select>
+                <span v-if="field.type === 'select'" class="rdm-select-wrap">
+                  <select
+                    :id="`rdm-field-${field.key}`"
+                    v-model="targetForm[field.key]"
+                    class="rdm-select"
+                    :required="field.required"
+                  >
+                    <option value="" disabled>{{ field.placeholder || '-' }}</option>
+                    <option v-for="opt in field.options || []" :key="opt.value" :value="opt.value">
+                      {{ opt.label }}
+                    </option>
+                  </select>
+                  <ChevronDown :size="16" aria-hidden="true" />
+                </span>
                 <input
                   v-else
                   :id="`rdm-field-${field.key}`"
@@ -798,6 +800,7 @@ import {
   AlertCircle,
   Check,
   CheckCircle2,
+  ChevronDown,
   ClipboardPaste,
   Copy,
   CreditCard,

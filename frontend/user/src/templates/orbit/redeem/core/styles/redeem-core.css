@@ -410,6 +410,22 @@
   transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
 }
 
+.rdm-select-wrap { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; align-items: center; }
+.rdm-select-wrap .rdm-select {
+  grid-area: 1 / 1;
+  min-width: 0;
+  appearance: none;
+  padding-right: 42px;
+  cursor: pointer;
+}
+.rdm-select-wrap svg {
+  grid-area: 1 / 1;
+  justify-self: end;
+  margin-right: 14px;
+  pointer-events: none;
+  color: var(--rdm-ink);
+}
+
 .rdm-textarea {
   width: 100%;
   min-height: 152px;
