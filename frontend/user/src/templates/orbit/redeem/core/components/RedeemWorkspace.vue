@@ -303,6 +303,7 @@
                   spellcheck="false"
                   @input="onSessionInput(field.key, ($event.target as HTMLTextAreaElement).value)"
                 />
+                <p v-if="field.helper" class="rdm-helper">{{ field.helper }}</p>
                 <p v-if="sessionPasteHint" class="rdm-helper">{{ sessionPasteHint }}</p>
                 <div v-if="parsedSession && !parsedSession.ok" class="rdm-alert is-error">
                   <AlertCircle :size="16" style="flex-shrink:0;margin-top:2px;" aria-hidden="true" />
