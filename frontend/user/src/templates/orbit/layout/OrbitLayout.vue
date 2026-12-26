@@ -94,23 +94,19 @@
               <span v-if="!sidebarCollapsed" class="truncate">{{ t('nav.products') }}</span>
             </RouterLink>
 
-            <!-- 3. 卡密兑换（空链接占位） -->
-            <button
-              type="button"
-              class="orbit-nav-item opacity-75"
-              :class="sidebarCollapsed && 'justify-center px-0'"
+            <!-- 3. 卡密兑换（商城内嵌公开路由 /redeem，复用 OrbitLayout） -->
+            <RouterLink
+              to="/redeem"
+              class="orbit-nav-item"
+              :class="[
+                isRedeemActive && 'is-active',
+                sidebarCollapsed && 'justify-center px-0',
+              ]"
               :title="sidebarCollapsed ? t('orbit.nav.cardRedeem') : undefined"
-              @click="onRedeemPlaceholderClick"
             >
               <CreditCard class="h-[17px] w-[17px] shrink-0" aria-hidden="true" />
               <span v-if="!sidebarCollapsed" class="truncate">{{ t('orbit.nav.cardRedeem') }}</span>
-              <span
-                v-if="!sidebarCollapsed"
-                class="ml-auto rounded-full bg-[var(--oc-muted-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--oc-muted)]"
-              >
-                {{ t('orbit.nav.placeholderTag') }}
-              </span>
-            </button>
+            </RouterLink>
 
             <!-- 4. 推广返利（跟随后台开关，未登录走原版路由守卫） -->
             <RouterLink
@@ -548,18 +544,14 @@
         <span>{{ t('bottomNav.home') }}</span>
       </RouterLink>
 
-      <button
-        type="button"
-        class="relative flex h-[46px] flex-col items-center justify-center gap-0.5 rounded-[20px] text-[10.5px] font-semibold text-[var(--oc-muted)] opacity-75 transition-colors"
-        :title="t('orbit.nav.redeemComingSoon')"
-        @click="onRedeemPlaceholderClick"
+      <RouterLink
+        to="/redeem"
+        class="flex h-[46px] flex-col items-center justify-center gap-0.5 rounded-[20px] text-[10.5px] font-semibold transition-colors"
+        :class="isRedeemActive ? 'bg-[var(--oc-active-bg)] text-[var(--oc-active-ink)]' : 'text-[var(--oc-muted)]'"
       >
         <CreditCard class="h-[17px] w-[17px]" aria-hidden="true" />
         <span>{{ t('orbit.nav.cardRedeem') }}</span>
-        <span class="absolute right-1.5 top-1 rounded-full bg-[var(--oc-muted-surface)] px-1 text-[8px] leading-[12px] font-bold text-[var(--oc-muted)]">
-          {{ t('orbit.nav.placeholderTag') }}
-        </span>
-      </button>
+      </RouterLink>
 
       <RouterLink
         v-if="showAffiliateNav"
@@ -791,7 +783,6 @@ import { useNavConfig } from '../../../composables/useNavConfig'
 import { useFooterConfig } from '../../../composables/useFooterConfig'
 import { useTheme } from '../../../utils/theme'
 import { isAffiliateAvailableOnSite } from '../../../utils/tenantFeature'
-import { toast } from '../../../composables/useToast'
 import '../styles/orbit.css'
 
 const { t } = useI18n()
@@ -867,6 +858,7 @@ const showAffiliateNav = computed(
 
 const isHomeActive = computed(() => route.name === 'home')
 const isProductsActive = computed(() => ['products', 'category-products', 'product-detail'].includes(String(route.name || '')))
+const isRedeemActive = computed(() => route.name === 'redeem')
 const isAffiliateActive = computed(() => route.name === 'personal-center-affiliate')
 const isGuestOrdersActive = computed(() => ['guest-orders', 'guest-order-detail'].includes(String(route.name || '')))
 const isPersonalActive = computed(() => route.path.startsWith('/me') && !isAffiliateActive.value)
@@ -972,6 +964,7 @@ const currentCrumbTitle = computed(() => {
   const name = String(route.name || '')
   if (name === 'home') return t('nav.home')
   if (name === 'products' || name === 'category-products' || name === 'product-detail') return t('nav.products')
+  if (name === 'redeem') return t('orbit.nav.cardRedeem')
   if (name === 'personal-center-affiliate') return t('personalCenter.tabs.affiliate')
   if (name.startsWith('personal-center')) return t('navbar.personalCenter')
   if (name === 'guest-orders' || name === 'guest-order-detail') return t('navbar.guestOrders')
@@ -1002,10 +995,6 @@ const toggleSidebar = () => {
 const changeLanguage = (code: string) => {
   appStore.setLocale(code)
   langPopoverOpen.value = false
-}
-
-const onRedeemPlaceholderClick = () => {
-  toast.info(t('orbit.nav.redeemComingSoon'))
 }
 
 const handleLogout = () => {

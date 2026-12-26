@@ -168,6 +168,11 @@ const router = createRouter({
             component: templateView('Payment', paymentViewLoader),
         },
         {
+            path: '/redeem',
+            name: 'redeem',
+            component: templateView('Redeem', () => import('../templates/orbit/Redeem.vue')),
+        },
+        {
             path: '/me',
             name: 'personal-center',
             component: templateView('PersonalCenter', () => import('../views/PersonalCenter.vue')),

@@ -48,6 +48,17 @@ export default defineConfig(({ mode }) => ({
     // 允许通过分销商子域名(*.dujiao-next.test)访问 dev server，否则 Vite 5.4+ 会拦截非 localhost 的 Host
     allowedHosts: ['.dujiao.test'],
     proxy: {
+      // 独立兑换站同源反代：剥离商城 Cookie/Authorization，不转发商城登录态
+      '/redeem-api': {
+        target: process.env.REDEEM_API_TARGET || 'http://127.0.0.1:8090',
+        changeOrigin: true,
+        configure: (proxy) => {
+          proxy.on('proxyReq', (proxyReq) => {
+            proxyReq.removeHeader('cookie')
+            proxyReq.removeHeader('authorization')
+          })
+        },
+      },
       // changeOrigin 必须为 false：保留原始子域名 Host，后端才能据此解析分销商租户
       '/api': {
         target: 'http://localhost:8080',
